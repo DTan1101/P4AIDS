@@ -1,4 +1,4 @@
-\section{Các Công trình Liên quan}
+\section{Tổng quan nghiên cứu liên quan}
 \label{sec:tong-quan-tai-lieu}
 
 \subsection{Phân loại pha giáng thủy}
@@ -12,12 +12,11 @@ trí địa lý và mùa, và luôn tồn tại một dải nhiệt độ chồn
 cho bài toán này, chỉ ra rằng mô hình học máy có thể khai thác thêm thông tin từ độ ẩm,
 áp suất và gió để cải thiện độ chính xác trong vùng chồng lấn, nhưng phần lớn các nghiên
 cứu này giả định dữ liệu đầu vào đầy đủ.
-
-\textbf{Hệ quả cho đồ án:} ngưỡng nhiệt độ được dùng làm baseline tối thiểu
-(Mục~\ref{sec:baseline}), còn các mô hình học máy/học sâu được kỳ vọng vượt baseline này
+Điều này dẫn đến việc ngưỡng nhiệt độ được dùng làm mô hình cơ sở tối thiểu
+(Mục~\ref{sec:baseline}), còn các mô hình học máy/học sâu được kỳ vọng vượt mô hình cơ sở này
 đặc biệt trong dải nhiệt độ chồng lấn và khi dữ liệu bị thiếu.
 
-\subsection{Trích xuất đặc trưng chuỗi thời gian và mô hình cây}
+\subsection{Trích xuất đặc trưng chuỗi thời gian và mô hình cây quyết định}
 \label{sec:lit-feature-tree}
 
 Một hướng tiếp cận phổ biến cho phân loại chuỗi thời gian là trích xuất một tập đặc
@@ -27,12 +26,11 @@ bảng. Các bộ công cụ tiêu biểu gồm tsfresh \cite{christ2018tsfresh}
 tập 22 đặc trưng rút gọn được chọn để vừa có tính phân biệt cao vừa giảm chi phí tính
 toán. Kết hợp với các mô hình gradient boosting như XGBoost \cite{chen2016xgboost}, các
 phương pháp này thường đạt hiệu năng cạnh tranh với chi phí huấn luyện thấp hơn học sâu.
-
-\textbf{Hệ quả cho đồ án:} nhánh Classic ML (Mục~\ref{sec:nhanh-classic-ml}) kết hợp đặc
+Trong bài tập lớn, nhánh Classic ML (Mục~\ref{sec:nhanh-classic-ml}) kết hợp đặc
 trưng catch22/tsfresh với XGBoost, đồng thời khai thác khả năng nhận giá trị thiếu trực
-tiếp của XGBoost như một baseline xử lý thiếu dữ liệu đơn giản.
+tiếp của XGBoost như một mô hình cơ sở xử lý thiếu dữ liệu đơn giản.
 
-\subsection{Họ ROCKET}
+\subsection{Các phương pháp biến đổi ROCKET}
 \label{sec:lit-rocket}
 
 Họ phương pháp ROCKET biến đổi chuỗi thời gian bằng một số lượng lớn kernel tích chập
@@ -41,27 +39,25 @@ một mô hình tuyến tính. MiniRocket \cite{dempster2021minirocket} giảm k
 xuống phần lớn là tất định, giúp tăng tốc đáng kể so với ROCKET gốc mà không giảm độ
 chính xác. MultiRocket \cite{tan2022multirocket} mở rộng thêm các phép biến đổi đầu vào
 (first-order difference) và nhiều phép pooling để tăng độ đa dạng đặc trưng.
-
-\textbf{Hệ quả cho đồ án:} vì ROCKET không được thiết kế cho dữ liệu thiếu, nhánh ROCKET
+Tuy nhiên, ROCKET không được thiết kế cho dữ liệu thiếu, do đó, nhánh ROCKET
 (Mục~\ref{sec:nhanh-rocket}) cần một bước nội suy dữ liệu trước khi biến đổi, và kết quả
-của nhánh này cho biết liệu một bộ biến đổi mạnh nhưng "mù" với vị trí thiếu dữ liệu có
+của nhánh này cho biết liệu một bộ biến đổi mạnh nhưng \textit{mù} với vị trí thiếu dữ liệu có
 đủ bền vững hay không.
 
-\subsection{RNN xử lý dữ liệu thiếu}
+\subsection{Mạng nơ-ron hồi tiếp cho chuỗi thời gian thiếu dữ liệu}
 \label{sec:lit-rnn-missing}
 
 GRU-D \cite{che2018grud} mở rộng GRU bằng cách đưa trực tiếp mặt nạ thiếu dữ liệu và thời
 gian trôi qua từ lần quan trắc hợp lệ gần nhất ($\Delta t$) vào cổng decay của trạng thái
-ẩn và của giá trị đầu vào, cho phép mô hình "quên" có kiểm soát khi dữ liệu thiếu kéo
+ẩn và của giá trị đầu vào, cho phép mô hình \textit{quên} có kiểm soát khi dữ liệu thiếu kéo
 dài. BRITS \cite{cao2018brits} đi theo hướng khác: xây dựng một mô hình imputation hai
 chiều (forward/backward) dựa trên RNN, huấn luyện đồng thời với tác vụ phân loại để lan
 truyền thông tin ngữ cảnh qua các đoạn thiếu.
-
-\textbf{Hệ quả cho đồ án:} cả hai kiến trúc được triển khai trong nhánh Deep Learning
+Cả hai kiến trúc được triển khai trong nhánh Deep Learning
 (Mục~\ref{sec:nhanh-deep-learning}) cùng với một mô hình GRU đơn giản có mask/$\Delta t$
 làm đặc trưng bổ sung (GRU-Fill), nhằm đo đóng góp riêng của cơ chế decay có kiểm soát.
 
-\subsection{Transformer và mô hình nền tảng}
+\subsection{Kiến trúc Transformer và mô hình nền tảng cho chuỗi thời gian}
 \label{sec:lit-transformer}
 
 SAITS \cite{du2023saits} dùng cơ chế self-attention với một mục tiêu kép (joint-optimization
@@ -70,39 +66,26 @@ Các mô hình nền tảng chuỗi thời gian đa nhiệm gần đây, ví d�
 được huấn luyện trước trên nhiều bộ dữ liệu và nhiều tác vụ (dự báo, phân loại,
 imputation), cho phép fine-tune trên một bài toán cụ thể với lượng dữ liệu huấn luyện ít
 hơn.
-
-\textbf{Hệ quả cho đồ án:} SAITS được đưa vào như đại diện cho hướng attention-based
+SAITS được đưa vào như đại diện cho hướng attention-based
 imputation, và UniTS (nếu đủ thời gian/tài nguyên) được dùng để kiểm tra liệu fine-tuning
 từ một mô hình nền tảng có mang lại lợi thế so với huấn luyện từ đầu trên riêng dữ liệu
 Szeged.
 
-\subsection{Đánh giá trên Szeged và các benchmark liên quan}
+\subsection{Nghiên cứu trên Szeged và các bộ dữ liệu chuẩn liên quan}
 \label{sec:lit-benchmark-szeged}
 
-\TODO{Rà soát các báo cáo/đồ án/kernel công khai đã dùng bộ dữ liệu Szeged (chủ yếu cho
-hồi quy nhiệt độ hoặc phân loại Rain/Snow ở điều kiện dữ liệu đầy đủ), và nêu rõ điểm
-khác biệt: các công trình này không giả lập hoặc đánh giá dưới điều kiện mất dữ liệu.}
+Rà soát các notebook/bài tập lớn công khai dùng bộ dữ liệu Szeged \cite{szegedweather} cho thấy
+phần lớn tập trung vào \textbf{hồi quy nhiệt độ biểu kiến} (Apparent Temperature) từ các
+biến quan trắc còn lại, hoặc phân tích khám phá thuần tuý. Một số ít bài tập lớn có làm phân loại
+thời tiết, ví dụ \cite{wajeehaali2024weatherml} phân loại 3 lớp điều kiện thời tiết
+(Clear/Cloudy/Precipitation -- không tách riêng Rain/Snow) bằng k-NN, Logistic Regression
+và mạng nơ-ron, có dùng SMOTE để cân bằng lớp nhưng trên \emph{dữ liệu đầy đủ}, không giả
+lập mất dữ liệu. Về xử lý 517 bản ghi thiếu nhãn Precip Type
+(Mục~\ref{sec:chat-luong-du-lieu}), cách làm phổ biến trong các notebook công khai là gán
+cứng về lớp Rain (giả định mặc định) hoặc forward-fill từ bản ghi liền trước -- khác với
+cách tiếp cận của bài tập lớn này là loại các bản ghi đó khỏi tập có nhãn hợp lệ nhưng vẫn giữ lại
+làm ngữ cảnh lịch sử cho các cửa sổ khác (Mục~\ref{sec:quy-trinh-tien-xu-ly}), tránh đưa
+nhãn áp đặt không có căn cứ vào quá trình huấn luyện/đánh giá. Quan trọng hơn, không nguồn
+nào tìm được đánh giá phân loại Rain/Snow trên bộ dữ liệu này dưới điều kiện \textbf{mất dữ
+liệu giả lập} -- khớp với khoảng trống đã nêu ở Mục~\ref{sec:lit-tong-hop}.
 
-\subsection{Bảng tổng hợp và khoảng trống nghiên cứu}
-\label{sec:lit-tong-hop}
-
-\begin{table}[H]
-\centering
-\caption{Tổng hợp các hướng tiếp cận liên quan và vị trí của đồ án.}
-\label{tab:lit-summary}
-\begin{tabular}{@{}p{3.1cm}p{4.3cm}p{4.3cm}@{}}
-\toprule
-\textbf{Hướng tiếp cận} & \textbf{Giả định chính} & \textbf{Khoảng trống so với đồ án} \\
-\midrule
-Ngưỡng nhiệt độ \cite{jennings2018,webb2025} & Dữ liệu đầy đủ, mối quan hệ nhiệt độ--pha giáng thủy ổn định & Không xử lý dữ liệu thiếu; độ chính xác thấp trong vùng chồng lấn \\
-Đặc trưng + cây quyết định \cite{christ2018tsfresh,lubba2019catch22,chen2016xgboost} & Cửa sổ đầu vào đầy đủ hoặc thiếu ngẫu nhiên nhẹ & Thiếu đánh giá hệ thống theo nhiều tỷ lệ/kiểu thiếu \\
-ROCKET \cite{dempster2021minirocket,tan2022multirocket} & Chuỗi đầu vào liên tục, không thiếu & Cần bước nội suy riêng; chưa có benchmark dưới điều kiện thiếu \\
-RNN cho dữ liệu thiếu \cite{che2018grud,cao2018brits} & Thiếu dữ liệu là điều kiện vận hành bình thường & Ít được so sánh trực tiếp với ROCKET/đặc trưng cổ điển trên cùng bài toán \\
-Attention/mô hình nền tảng \cite{du2023saits,gao2024units} & Có đủ dữ liệu/tài nguyên để huấn luyện hoặc fine-tune & Chi phí tính toán cao, chưa rõ có cần thiết cho bài toán quy mô một trạm \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Khoảng trống chung là: chưa có nghiên cứu so sánh trực tiếp ba hướng tiếp cận trên cùng
-một bộ dữ liệu, cùng một giao thức giả lập thiếu dữ liệu và cùng một tập chỉ số đánh giá
--- đây chính là mục tiêu của đồ án.

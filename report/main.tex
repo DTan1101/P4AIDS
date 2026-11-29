@@ -63,6 +63,14 @@
 \let\originalunderscore\_
 \renewcommand{\_}{\originalunderscore\allowbreak}
 
+% Khoảng cách quanh hình/bảng thu gọn hơn mặc định LaTeX (vốn khá rộng rãi) -- báo cáo
+% này có rất nhiều hình/bảng nên phần tiết kiệm cộng dồn đáng kể qua nhiều trang.
+\setlength{\abovecaptionskip}{5pt plus 1pt minus 1pt}
+\setlength{\belowcaptionskip}{2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 3pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+
 % Header/Footer
 \pagestyle{fancy}
 \fancyhf{}
@@ -75,7 +83,7 @@
         \small Khoa Khoa học và Kỹ thuật Máy tính
     \end{minipage}}
 \renewcommand{\headrulewidth}{0.4pt}
-\fancyfoot[L]{\footnotesize Báo cáo Đồ án -- P4AIDS}
+\fancyfoot[L]{\footnotesize Bài tập lớn - CO3135 - Học kỳ 261}
 \fancyfoot[R]{\footnotesize Page \thepage/\pageref{LastPage}}
 \renewcommand{\footrulewidth}{0.4pt}
 
@@ -89,30 +97,39 @@
             \small Trường Đại học Bách khoa, ĐHQG TP. Hồ Chí Minh\\[-1pt]
             \small Khoa Khoa học và Kỹ thuật Máy tính
         \end{minipage}}
-    \fancyfoot[L]{\footnotesize Báo cáo Đồ án -- P4AIDS}
+    \fancyfoot[L]{\footnotesize Bài tập lớn - CO3135 - Học kỳ 261}
     \fancyfoot[R]{\footnotesize Page \thepage/\pageref{LastPage}}
     \renewcommand{\headrulewidth}{0.4pt}
     \renewcommand{\footrulewidth}{0.4pt}
 }
 
 % Chapter-like section headings while retaining the article class
+% Cỡ chữ tiêu đề được thu gọn so với bản nháp ban đầu (26/22pt) để tiết kiệm số trang
+% trên các văn bản nhiều chương như báo cáo này.
 \titleformat{\section}[display]
   {\normalfont\bfseries}
-  {\fontsize{26}{31}\selectfont\thesection}
-  {0.35em}
-  {\fontsize{22}{27}\selectfont\raggedright}
-\titlespacing*{\section}{0pt}{0.45cm}{1.1cm}
+  {\fontsize{18}{21}\selectfont\thesection}
+  {0.3em}
+  {\fontsize{15}{18}\selectfont\raggedright}
+\titlespacing*{\section}{0pt}{0.25cm}{0.55cm}
 
 \titleformat{\subsection}
-  {\normalfont\Large\bfseries}
-  {\thesubsection}{0.7em}{}
+  {\normalfont\large\bfseries}
+  {\thesubsection}{0.6em}{}
+\titlespacing*{\subsection}{0pt}{0.3cm}{0.2cm}
 \titleformat{\subsubsection}
   {\normalfont\normalsize\bfseries}
-  {\thesubsubsection}{0.7em}{}
+  {\thesubsubsection}{0.6em}{}
+\titlespacing*{\subsubsection}{0pt}{0.25cm}{0.15cm}
 \titleformat{\paragraph}[runin]
   {\normalfont\normalsize\bfseries\itshape}
   {}{0pt}{}
-\titlespacing*{\paragraph}{0pt}{0.35cm}{0.6em}
+\titlespacing*{\paragraph}{0pt}{0.25cm}{0.5em}
+
+% Danh sách (itemize/enumerate) gọn hơn mặc định: giảm khoảng cách giữa các mục và
+% trước/sau danh sách, tiết kiệm đáng kể số trang ở các chương có nhiều gạch đầu dòng.
+\usepackage{enumitem}
+\setlist{itemsep=0.15em, topsep=0.3em, parsep=0pt}
 
 % Table of contents and list of figures
 \renewcommand{\contentsname}{Mục lục}
@@ -205,7 +222,7 @@
     \includegraphics[width=0.3\textwidth]{figs/HCMUT.pdf}\\[1cm]
 
     {\large\textbf{BÁO CÁO BÀI TẬP LỚN }}\\
-    {\Large\textbf{LẬP TRÌNH CHO TRÍ TUỆ NHÂN TẠO VÀ KHOA HỌC DỮ LIỆU}}\\[0.5cm]
+    {\Large LẬP TRÌNH CHO TRÍ TUỆ NHÂN TẠO VÀ KHOA HỌC DỮ LIỆU}\\[0.5cm]
     {\LARGE\textbf{
         PHÂN LOẠI PHA GIÁNG THỦY MƯA/TUYẾT TỪ DỮ LIỆU THỜI TIẾT SZEGED
         KHI CẢM BIẾN BỊ MẤT SỐ ĐO: SO SÁNH HỌC MÁY CỔ ĐIỂN, ROCKET
@@ -220,12 +237,12 @@
     \vfill
 
     \begin{tabular}{@{}r l@{}}
-        \textbf{Sinh viên thực hiện:}   & \TODO{Họ và tên} -- \TODO{MSSV}\\
-                                        & \TODO{Họ và tên} -- \TODO{MSSV}\\
-                                        & \TODO{Họ và tên} -- \TODO{MSSV}\\
-                                        & \TODO{Họ và tên} -- \TODO{MSSV}\\
-                                        & \TODO{Họ và tên} -- \TODO{MSSV}\\[0.35cm]
-        \textbf{Giảng viên hướng dẫn:}  & \TODO{Họ và tên GVHD}
+        \textbf{Sinh viên thực hiện:}   & Nguyễn Duy Tân -- 2313054\\
+                                        & Võ Văn Thịnh -- 2313318\\
+                                        & Nguyễn Trần Anh Quân -- 2312845\\
+                                        & Nguyễn Minh Khánh -- 2311518\\
+                                        & Lương Trí Thịnh -- 2314057\\[0.35cm]
+        \textbf{Giảng viên hướng dẫn:}  & Trần Huy
     \end{tabular}
 
     \vfill
@@ -248,24 +265,22 @@
 
 % Abstract / Tóm tắt
 \input{section/0_tomtat}
-\newpage
 
 % Main content
+% Lưu ý: không ép \newpage giữa các chương (khác bản nháp ban đầu) -- để nội dung
+% chương sau chảy tiếp ngay sau chương trước, tận dụng khoảng trắng cuối trang thay vì
+% luôn bắt đầu chương mới ở đầu trang, tiết kiệm đáng kể số trang trên một báo cáo có
+% nhiều chương như thế này.
+% Main content
 \input{section/1}
-\newpage
-\input{section/2}
-\newpage
 \input{section/3}
-\newpage
 \input{section/4}
-\newpage
+\input{section/2}
 \input{section/5}
-\newpage
 \input{section/6}
-\newpage
 \input{section/7}
 
-% Appendices
+% Phụ lục bắt đầu trang mới để tách rõ với nội dung chính.
 \newpage
 \appendix
 \input{section/appendix}

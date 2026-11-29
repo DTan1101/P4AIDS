@@ -4,22 +4,30 @@
 Phân biệt mưa và tuyết tại thời điểm $t+1$ là một bài toán phân loại thời tiết quan
 trọng cho cảnh báo giao thông, nông nghiệp và vận hành lưới điện, nhưng các trạm quan
 trắc thực tế thường xuyên mất số đo do lỗi cảm biến, mất điện hoặc lỗi truyền tín hiệu.
-Đồ án này xây dựng và đánh giá một benchmark trên bộ dữ liệu thời tiết Szeged
+Bài tập lớn này xây dựng và đánh giá một benchmark trên bộ dữ liệu thời tiết Szeged
 (2006--2016), với đầu vào là cửa sổ trượt 24 giờ của 5 biến quan trắc (nhiệt độ, độ ẩm,
 tốc độ gió, áp suất, độ che phủ mây/khả năng nhìn) và đầu ra là nhãn Rain/Snow tại
 $t+1$, trong điều kiện dữ liệu bị thiếu được giả lập theo ba kiểu (điểm, đoạn liên tiếp,
 khối) ở các tỷ lệ 10/30/50\%.
 
-Nhóm so sánh ba hướng phương pháp trên cùng một giao thức và cùng một bộ mặt nạ thiếu
-dữ liệu: (i) học máy cổ điển dựa trên đặc trưng chuỗi thời gian (LiteStatTemp, catch22,
-tsfresh) kết hợp XGBoost/MissForest; (ii) họ biến đổi ROCKET (MiniRocket, MultiRocket);
-và (iii) học sâu dành cho dữ liệu thiếu (GRU-D, BRITS, SAITS, UniTS). Hiệu năng được đo
-bằng Macro F1 và PR-AUC, kiểm định ý nghĩa thống kê bằng McNemar và Friedman, và được
-giải thích bằng SHAP/Integrated Gradients.
+Nhóm so sánh năm baseline đơn giản với ba hướng phương pháp trên cùng một giao thức, cùng
+một bộ mặt nạ thiếu dữ liệu, và cùng seed (42): (i) học máy cổ điển dựa trên đặc trưng chuỗi
+thời gian (LiteStatTemp, catch22, tsfresh) kết hợp XGBoost/MissForest; (ii) họ biến đổi
+ROCKET (MiniRocket, MultiRocket); và (iii) học sâu dành cho dữ liệu thiếu (GRU-D, BRITS,
+SAITS; UniTS được chuẩn bị giao diện nhưng chưa chạy). Hiệu năng được đo bằng Macro F1 và
+PR-AUC, kiểm định ý nghĩa thống kê bằng McNemar, Wilcoxon và Friedman, và được giải thích
+bằng SHAP/Integrated Gradients.
 
-\TODO{Điền một con số kết quả chính (ví dụ: mô hình nào giữ Macro F1 cao nhất tại tỷ lệ
-thiếu 50\%, và mức sụt giảm so với baseline) cùng một câu kết luận tổng quát sau khi có
-kết quả thực nghiệm.}
+Trên trung bình 9 cấu hình mất dữ liệu, SAITS giữ Macro F1 cao nhất (0,9122) trong số các
+mô hình học sâu, còn baseline persistence (dự đoán bằng nhãn quan trắc gần nhất) đạt Macro
+F1 0,9475 ngay ở dữ liệu đầy đủ -- cao hơn hầu hết mô hình học máy/học sâu, cho thấy một phần
+lớn độ khó bề mặt của bài toán đến từ tự tương quan chuỗi thời gian. Một kiểm định Friedman
+hợp nhất trên cả 17 biến thể (baseline và ba nhánh phương pháp) xác nhận các khác biệt hiệu
+năng quan sát được có ý nghĩa thống kê rất cao (p $<$ 0,001). Tại tỷ lệ thiếu nặng nhất
+(50\%), BRITS suy giảm ít nhất trong số 5 mô hình học sâu so với chính nó ở dữ liệu đầy đủ
+(chỉ 3,0 điểm phần trăm). Phát hiện đáng chú ý là ba nhánh phương pháp đều thống nhất rằng mất dữ liệu kiểu \emph{subsequence}
+(nhiều đoạn ngắn rải rác) gây suy giảm mạnh hơn kiểu \emph{block} (xoá nguyên một biến) --
+ngược với giả thuyết ban đầu -- và gần như toàn bộ khả năng phân biệt Rain/Snow trên
+bộ dữ liệu này đến từ dấu của biến nhiệt độ (ablation kênh của ROCKET: bỏ nhiệt độ khiến
+Macro F1 sụp từ $>0,9$ xuống còn $0,60$).
 
-\textbf{Từ khóa:} phân loại pha giáng thủy, dữ liệu chuỗi thời gian bị thiếu, Szeged
-weather dataset, ROCKET, học sâu cho dữ liệu thiếu, GRU-D, BRITS, SAITS.

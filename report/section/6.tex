@@ -1,105 +1,358 @@
-\section{Kết quả và phân tích}
+\section{Kết quả thực nghiệm và phân tích}
 \label{sec:ket-qua-va-phan-tich}
 
-\subsection{Kết quả trên dữ liệu đầy đủ (0\% thiếu)}
+Ba nhánh phương pháp được ba thành viên chạy độc lập, cùng dữ liệu và cùng bộ mặt nạ thiếu
+dữ liệu đã mô tả ở Chương~\ref{sec:du-lieu}, cùng seed mặt nạ (123) và cùng seed mô hình
+(42, một lần chạy, không lặp lại) -- nên kết quả của cả ba nhánh hoàn toàn so sánh được với
+nhau. Baseline (Mục~\ref{sec:baseline}) được chạy thêm để hoàn thiện chương này vì không
+nhánh nào đã chạy, cũng trên cùng seed và cùng mặt nạ.
+
+\subsection{Kết quả với dữ liệu đầy đủ (0\% thiếu)}
 \label{sec:ket-qua-du-lieu-day-du}
+
+Bảng~\ref{tab:ket-qua-day-du} tổng hợp hiệu năng trên tập test khi không giả lập thêm mất dữ
+liệu (chỉ còn 0,42\% thiếu tự nhiên, Mục~\ref{sec:du-lieu-sau-tien-xu-ly}). Precision/Recall là
+của lớp Snow (lớp khó, thiểu số).
 
 \begin{table}[H]
 \centering
-\caption{Hiệu năng của tất cả mô hình và baseline trên tập test, không giả lập thiếu dữ
-liệu (0\%).}
+\caption{Hiệu năng trên tập test, không giả lập thiếu dữ liệu (0\%). Dấu "--" = không tính
+được (baseline dựa trên quy tắc cứng, không có điểm số xác suất cho PR-AUC).}
 \label{tab:ket-qua-day-du}
+\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
 \toprule
-\textbf{Mô hình} & \textbf{Macro F1} & \textbf{PR-AUC} & \textbf{Precision} & \textbf{Recall} \\
+\textbf{Mô hình} & \textbf{Macro F1} & \textbf{PR-AUC} & \textbf{Snow Prec.} & \textbf{Snow Rec.} \\
 \midrule
-Lớp đa số & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-Persistence & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-Ngưỡng nhiệt độ & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-Logistic Regression & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-k-NN & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-XGBoost (LiteStatTemp) & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-MiniRocket & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-MultiRocket & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-GRU-D & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-BRITS & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
-SAITS & \TODO{} & \TODO{} & \TODO{} & \TODO{} \\
+Lớp đa số & 0,4800 & -- & 0,0000 & 0,0000 \\
+Persistence & 0,9475 & -- & 0,9031 & 0,9031 \\
+Ngưỡng nhiệt độ & 0,8109 & -- & 0,6617 & 0,6397 \\
+Logistic Regression & 0,7978 & -- & 0,4898 & 0,9251 \\
+k-NN & 0,6958 & -- & 0,4590 & 0,4156 \\
+\midrule
+XGBoost (LiteStatTemp kết hợp thông tin mặt nạ và khoảng thời gian $\Delta t$) & 0,8510 & 0,8454 & 0,6136 & 0,9016 \\
+XGBoost (raw lag 24$\times$5 + mask/$\Delta t$)\textsuperscript{a} & 0,9457 & 0,9769 & 0,8443 & 0,9644 \\
+\midrule
+MiniRocket & 0,9145 & 0,9178 & 0,8157 & 0,8713 \\
+MultiRocket & 0,8914 & 0,8716 & 0,7119 & 0,9182 \\
+\midrule
+GRU-Fill & 0,9331 & 0,9705 & 0,8000 & 0,9720 \\
+GRU+mask/$\Delta t$ & 0,9392 & 0,9693 & 0,8154 & 0,9765 \\
+GRU-D & 0,9405 & 0,9674 & 0,8208 & 0,9743 \\
+BRITS & 0,9214 & 0,9616 & 0,7626 & 0,9773 \\
+SAITS & 0,9467 & 0,9691 & 0,8579 & 0,9508 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
+
+\vspace{2pt}
+\footnotesize
+\textsuperscript{a} Biến thể đặc trưng mạnh nhất của Classic ML, nhưng chỉ chạy trên 3/10 cấu
+hình (0\%, Point 50\%, Block 50\%) chứ không phủ toàn bộ ma trận 9 cấu hình như các dòng
+khác -- xem Mục~\ref{sec:ablation}.
 \end{table}
 
-\subsection{Kết quả chính: suy giảm hiệu năng theo tỷ lệ thiếu dữ liệu}
+Ngay tại 0\% thiếu, baseline ngưỡng nhiệt độ đã đạt Macro F1 0,8109 -- cao hơn cả Logistic
+Regression và k-NN -- khớp với phát hiện ở Mục~\ref{sec:eda} rằng nhiệt độ gần như tách tuyệt
+đối hai lớp trên bộ dữ liệu này. Baseline persistence (0,9475) vượt hầu hết mô hình học máy ở
+0\%, phản ánh tính tự tương quan mạnh của chuỗi thời tiết theo giờ chứ không hẳn các mô hình
+phức tạp kém: thử thách thật sự chỉ lộ rõ khi dữ liệu bị thiếu (Mục~\ref{sec:ket-qua-chinh}).
+Trong số các mô hình học máy/học sâu, SAITS (0,9467) và XGBoost raw-lag (0,9457, nhưng chỉ có
+ở 3 cấu hình) dẫn đầu; MiniRocket (0,9145) cao hơn rõ rệt XGBoost với đặc trưng LiteStatTemp
+(0,8510) dù rẻ hơn nhiều lần về chi phí tính toán (Mục~\ref{sec:chi-phi-tinh-toan}).
+
+\subsection{Mức suy giảm hiệu năng theo tỷ lệ dữ liệu thiếu}
 \label{sec:ket-qua-chinh}
 
 \begin{figure}[H]
 \centering
-\TODO{Vẽ đường suy giảm Macro F1 (và PR-AUC) theo tỷ lệ thiếu dữ liệu (0/10/30/50\%),
-mỗi đường ứng với một mô hình, tách thành 3 subplot riêng cho từng kiểu mất dữ liệu
-(point/subsequence/block).}
-\caption{Suy giảm Macro F1 theo tỷ lệ và kiểu mất dữ liệu.}
-\label{fig:suy-giam-macro-f1}
+\includegraphics[width=0.86\textwidth]{figs/baseline_macro_f1_missingness.pdf}
+\caption[Suy giảm Macro F1 theo tỷ lệ thiếu -- baseline]{Baseline: Test Macro F1 theo tỷ lệ
+thiếu, 5 baseline. Lớp đa số và Persistence gần như phẳng vì hai quy tắc này không đọc giá
+trị của các biến quan trắc (chỉ đoán lớp đa số hoặc tra nhãn quá khứ thật), nên không bị ảnh
+hưởng bởi mặt nạ thiếu dữ liệu -- đây là kỳ vọng đúng, không phải sai số.}
+\label{fig:suy-giam-baseline}
 \end{figure}
 
-\TODO{Viết nhận xét định lượng: mô hình nào suy giảm ít nhất ở mỗi kiểu mất dữ liệu, và
-liệu kiểu block có gây suy giảm mạnh hơn point/subsequence ở cùng tỷ lệ hay không (dự
-kiến có, vì block loại bỏ toàn bộ tín hiệu của một biến trong một khoảng thời gian).}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/classic_missingness_curves.pdf}
+\caption[Suy giảm Macro F1 theo tỷ lệ thiếu -- nhánh Classic ML]{Nhánh Classic ML: Test Macro
+F1 theo tỷ lệ thiếu, đặc trưng LiteStatTemp kết hợp thông tin mặt nạ và khoảng thời gian $\Delta t$, 5 biến thể mô hình/impute.}
+\label{fig:suy-giam-classic}
+\end{figure}
 
-\subsection{Phân tích theo dải nhiệt độ và theo mùa}
-\label{sec:phan-tich-nhiet-do-mua}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.29\textwidth]{figs/rocket_macro_f1_point.png}\hfill
+\includegraphics[width=0.29\textwidth]{figs/rocket_macro_f1_subsequence.png}\hfill
+\includegraphics[width=0.29\textwidth]{figs/rocket_macro_f1_block.png}
+\caption[Suy giảm Macro F1 theo tỷ lệ thiếu -- nhánh ROCKET]{Nhánh ROCKET: Test Macro F1 theo
+tỷ lệ thiếu, MiniRocket vs MultiRocket.}
+\label{fig:suy-giam-rocket}
+\end{figure}
 
-\TODO{So sánh Macro F1 của các mô hình riêng trong vùng nhiệt độ chồng lấn 0--4\textdegree C
-(Mục~\ref{sec:eda}) so với toàn tập test, và theo từng mùa, để kiểm tra liệu các mô hình
-có giữ được lợi thế so với baseline ngưỡng nhiệt độ đúng ở vùng khó nhất hay không.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/deep_macro_f1_missingness.pdf}
+\caption[Suy giảm Macro F1 theo tỷ lệ thiếu -- nhánh Deep Learning]{Nhánh Deep Learning: Test
+Macro F1 theo tỷ lệ thiếu, 5 mô hình.}
+\label{fig:suy-giam-deep}
+\end{figure}
 
-\subsection{Ablation}
-\label{sec:ablation}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.86\textwidth]{figs/deep_pr_auc_missingness.pdf}
+\caption[Suy giảm PR-AUC theo tỷ lệ thiếu -- nhánh Deep Learning]{Nhánh Deep Learning: Test
+PR-AUC theo tỷ lệ thiếu -- cùng xu hướng với Macro F1.}
+\label{fig:suy-giam-deep-prauc}
+\end{figure}
+
+\paragraph{Phát hiện chính trên cả ba nhóm phương pháp.} Giả thuyết ban đầu ở
+Mục~\ref{sec:sinh-mat-na} là kiểu \emph{block} (xoá nguyên một biến trong thời gian
+dài) sẽ gây suy giảm mạnh nhất, vì loại bỏ toàn bộ tín hiệu của biến đó. Dữ liệu thực tế từ
+\textbf{cả ba nhánh, chạy độc lập}, lại cho kết quả ngược lại: kiểu \textbf{subsequence} mới
+là khó nhất, còn block ở nhiều trường hợp gây suy giảm \emph{nhẹ hơn} cả point.
 
 \begin{itemize}
-  \item \textbf{Đóng góp của từng nhóm đặc trưng:} so sánh LiteStatTemp đơn lẻ, +catch22,
-        +tsfresh, +mask/$\Delta t$, để xác định nhóm đặc trưng đóng góp nhiều nhất.
-  \item \textbf{Có/không mask và $\Delta t$:} so sánh cùng một mô hình (ví dụ GRU) với và
-        không có hai kênh này, để cô lập đóng góp riêng của thông tin vị trí thiếu.
-  \item \textbf{Có/không tuning:} so sánh hiệu năng XGBoost với siêu tham số mặc định so
-        với sau khi tuning bằng Optuna (Mục~\ref{sec:tuning-classic-ml}).
-  \item \textbf{Xử lý mất cân bằng lớp:} so sánh các chiến lược ở Mục~\ref{sec:mat-can-bang-lop-classic}.
+  \item \textbf{Deep Learning:} suy giảm trung bình theo kiểu (so với chính mô hình đó ở
+        0\%, trung bình cả 5 mô hình $\times$ 3 tỷ lệ) là subsequence 4,71 điểm phần trăm
+        $>$ block 3,36 $>$ point 1,33; tại tỷ lệ 50\% riêng lẻ: subsequence 8,31 $>$ block
+        6,07 $>$ point 2,37 điểm phần trăm. Đúng cho \emph{cả 5 mô hình}, không ngoại lệ:
+        mỗi mô hình đều suy giảm mạnh nhất đúng tại subsequence 50\%.
+  \item \textbf{ROCKET}: subsequence 50\% là trường hợp tệ nhất cho cả hai biến thể (Macro F1
+        giảm 3,92 điểm phần trăm với MiniRocket, 2,99 với MultiRocket so với 0\%); Macro F1 ở
+        block không giảm đơn điệu (MultiRocket còn tăng nhẹ ở block 30\%: 0,8818$\to$0,8826$\to$
+        rồi mới giảm).
+  \item \textbf{Classic ML}: subsequence 50\% gây giảm rõ nhất (XGBoost $-$2,08 điểm phần
+        trăm so với subsequence 10\%, CatBoost $-$2,39); ở block, nhiều mô hình (LightGBM,
+        Random Forest) còn đạt Macro F1 \emph{cao hơn} so với dữ liệu đầy đủ tại block 30\%,
+        hoàn toàn không theo xu hướng suy giảm đơn điệu mong đợi.
 \end{itemize}
 
-\TODO{Trình bày bảng/biểu đồ kết quả ablation và viết nhận xét cho từng dòng trên.}
+Vì cả ba nhóm phương pháp -- cây quyết định trên đặc trưng thống kê, biến đổi kernel ngẫu
+nhiên, và mạng hồi quy/attention trên chuỗi thô -- đều cho cùng một kết luận dù chạy độc lập
+và không chia sẻ công cụ đánh giá, đây là một phát hiện thực nghiệm đáng tin cậy chứ không
+phải ngẫu nhiên của một nhánh. Một cách diễn giải khả dĩ (chưa được nhánh nào kiểm chứng trực
+tiếp, nên chỉ nêu như giả thuyết): mặt nạ \emph{block} luôn xoá \emph{trọn} một biến trong một
+khoảng thời gian dài liên tục (Mục~\ref{sec:sinh-mat-na}), nên mô hình có thể "biết"
+toàn bộ đoạn đó không đáng tin và dựa hẳn vào 4 biến còn lại trong suốt đoạn; trong khi
+\emph{subsequence} rải nhiều đoạn ngắn hơn, có thể trên nhiều biến khác nhau, tại nhiều vị trí
+thời gian khác nhau trong cùng một cửa sổ -- phá vỡ tính liên tục mà bước nội suy (ROCKET),
+cơ chế decay (GRU-D), hay đặc trưng slope/mean (Classic ML) đều ngầm giả định, buộc mô hình
+phải liên tục chuyển đổi giữa "tin"/"không tin" dữ liệu nhiều lần trong một cửa sổ 24 giờ.
 
-\subsection{Ý nghĩa thống kê}
-\label{sec:y-nghia-thong-ke}
+Trong số 5 mô hình Deep Learning, BRITS suy giảm \emph{tương đối} ít nhất (trung bình chỉ 1,27
+điểm phần trăm so với chính nó ở 0\%, so với GRU+mask/$\Delta t$ tệ nhất 4,15 điểm phần trăm),
+nhưng SAITS vẫn giữ Macro F1 \emph{tuyệt đối} cao nhất ở phần lớn cấu hình
+(Hình~\ref{fig:dl-heatmap}).
 
-\TODO{Báo cáo kết quả kiểm định McNemar cho các cặp mô hình gần nhau nhất về Macro F1, và
-biểu đồ critical difference từ kiểm định Friedman (Mục~\ref{sec:kiem-dinh-thong-ke}), nêu
-rõ nhóm mô hình không khác biệt có ý nghĩa thống kê ở mức $\alpha = 0.05$.}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.74\textwidth]{figs/deep_macro_f1_heatmap.pdf}
+\caption[Ma trận Macro F1 theo mô hình và cấu hình -- nhánh Deep Learning]{Ma trận Macro F1
+của 5 mô hình Deep Learning trên toàn bộ 10 cấu hình; đậm = cao nhất theo hàng (không biểu
+thị ý nghĩa thống kê, xem Mục~\ref{sec:y-nghia-thong-ke}).}
+\label{fig:dl-heatmap}
+\end{figure}
 
-\subsection{Chi phí tính toán}
-\label{sec:chi-phi-tinh-toan}
+\subsection{Phân tích hiệu năng theo nhiệt độ và mùa}
+\label{sec:phan-tich-nhiet-do-mua}
+
+Trong ba nhánh, chỉ nhánh \textbf{ROCKET} thực hiện phân tích theo dải nhiệt độ/mùa; Classic
+ML và Deep Learning chưa chạy phân tích này -- đây là khoảng trống còn lại, nêu rõ ở
+Mục~\ref{sec:han-che} thay vì suy diễn số liệu không có. Hai phát hiện của nhánh ROCKET:
+
+\begin{itemize}
+  \item Hiệu năng giảm rõ rệt trong dải nhiệt độ $0$--$4$\textdegree C -- đúng dải mà
+        Mục~\ref{sec:eda} xác định là nơi phần lớn các trường hợp Snow tập trung sát ngưỡng
+        $0$\textdegree C, nên nhạy cảm nhất với sai số của chính biến nhiệt độ.
+  \item Phân nhóm theo mùa Hạ không tính được F1/AP (N/A) vì \textbf{không có mẫu Snow nào}
+        trong mùa Hạ của toàn bộ 11 năm dữ liệu -- khớp chính xác với phát hiện độc lập ở
+        Mục~\ref{sec:eda} (Hình~\ref{fig:eda-snow-season}: 0,0\% Snow vào mùa Hạ). Hai nhóm
+        nghiên cứu đi đến cùng một quan sát từ hai hướng khác nhau (EDA thuần dữ liệu vs. kết
+        quả mô hình), củng cố độ tin cậy của phát hiện này.
+\end{itemize}
+
+\subsection{Phân tích đóng góp của từng thành phần}
+\label{sec:ablation}
+
+\paragraph{Học máy cổ điển.} Bảng~\ref{tab:ablation-classic} (trích từ các cấu hình đã chạy; không
+phải mọi biến thể đều phủ cả 9 cấu hình -- xem chú thích).
 
 \begin{table}[H]
 \centering
-\caption{Thời gian huấn luyện/suy luận và kích thước mô hình.}
-\label{tab:chi-phi-tinh-toan}
-\begin{tabular}{@{}lccc@{}}
+\caption{Ablation nhánh Classic ML (Test Macro F1).}
+\label{tab:ablation-classic}
+\small
+\begin{tabular}{@{}P{4.2cm}P{2.1cm}P{2.1cm}P{2.1cm}P{3.6cm}@{}}
 \toprule
-\textbf{Mô hình} & \textbf{Thời gian huấn luyện} & \textbf{Thời gian suy luận / mẫu} & \textbf{Số tham số} \\
+\textbf{So sánh} & \textbf{0\%} & \textbf{Point 30\%} & \textbf{Block 50\%} & \textbf{Nhận xét} \\
 \midrule
-\TODO{} & \TODO{} & \TODO{} & \TODO{} \\
+Đặc trưng: LiteStatTemp / tsfresh / raw-lag & 0,8510 / 0,8038 / 0,9457 & 0,8428\textsuperscript{*} / 0,8066 / -- & 0,8447\textsuperscript{*} / 0,8250 / -- & Raw-lag mạnh nhất nhưng chỉ chạy ở 3 cấu hình; tsfresh kém LiteStatTemp mọi nơi đã thử. \\
+Cách xử lý thiếu: nhận NaN trực tiếp / điền trung vị kèm cờ thiếu / điền lặp bằng rừng ngẫu nhiên & 0,8510 / 0,8510 / 0,8510 & 0,8428 / 0,8428 / 0,8428 & 0,8447 / 0,8464 / 0,8470 & Gần như không khác biệt -- nhận NaN trực tiếp đã đủ tốt, điền bằng rừng ngẫu nhiên không mang lại lợi ích rõ. \\
+Mất cân bằng: trọng số nghịch tần suất lớp / sinh mẫu tổng hợp (SMOTE) & -- & 0,8428 / 0,8473 & 0,8447 / 0,8736 & SMOTE tăng Macro F1 nhưng đổi cấu trúc lỗi: Snow Recall rớt còn 0,6646 ở Point 30\% (so với $\sim$0,92 của trọng số lớp) dù tăng ở Block 50\% (0,8077). Phải xét cùng Recall, không chỉ Macro F1. \\
+Dò siêu tham số: không dò / có dò (12 lượt thử) & -- & 0,8428 / 0,8392 & 0,8447 / 0,8677 & Hiệu quả dò siêu tham số \textbf{không nhất quán}: tệ hơn ở Point 30\% ($-$0,0036), tốt hơn rõ ở Block 50\% ($+$0,0213 đến $+$0,0230). \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize \textsuperscript{*} Theo nghĩa trung bình của point 10/30/50\% trong ma trận
+đầy đủ, không phải một con số đơn lẻ; cột Point 30\%/Block 50\% ở hàng này lấy đúng giá trị
+tại cấu hình đó. catch22 (0,5651 ở 0\%, tụt còn $\sim$0,53--0,54 ở 50\%) bị loại khỏi bảng vì
+nhóm thực hiện tự đánh giá là chưa đáng tin cậy, cần rà lại cách trích đặc trưng.
+\end{table}
+
+\paragraph{ROCKET (MiniRocket, mất dữ liệu theo khối 50\%).} So với pipeline đầy đủ (Test F1 0,8896): bỏ
+trọng số lớp $-$0,64 điểm phần trăm; bỏ đặc trưng mask/$\Delta t$ $-$0,37; thay nội suy tuyến
+tính bằng điền giá trị liền trước $-$1,48 (mức giảm lớn nhất) -- xác nhận lựa chọn nội suy
+tuyến tính ở Mục~\ref{sec:nhanh-rocket} là đúng đắn. \textbf{Ablation kênh} còn cho một phát
+hiện mạnh: chỉ dùng riêng biến Temperature đạt Test F1 \textbf{0,9219} (0\%)/\textbf{0,9063}
+(Block 50\%) -- cao hơn dùng đủ 5 biến; ngược lại, \textbf{bỏ} Temperature khỏi đầu vào khiến
+F1 sụp xuống còn \textbf{0,6024} (0\%)/\textbf{0,6177} (Block 50\%), AP chỉ còn 0,1979/0,2189
+-- định lượng trực tiếp mức độ mô hình phụ thuộc vào biến nhiệt độ, khớp với phát hiện ở
+Mục~\ref{sec:eda} rằng nhãn gần như chỉ do dấu của nhiệt độ quyết định. Một phát hiện thực hành
+khác: hiệu chỉnh ngưỡng quyết định (thay vì mặc định) mang lại mức tăng rất lớn, từ
+$+$4,57 đến $+$8,21 điểm phần trăm Macro F1 tuỳ cấu hình/biến thể.
+
+\paragraph{Học sâu.} Bảng~\ref{tab:ablation-deep} (trung bình trên 9 cấu hình mất dữ
+liệu).
+
+\begin{table}[H]
+\centering
+\caption{Ablation nhánh Deep Learning: đóng góp của mask/$\Delta t$ và của cơ chế decay GRU-D.}
+\label{tab:ablation-deep}
+\small
+\begin{tabular}{@{}P{4.3cm}P{2.0cm}P{3.6cm}P{3.6cm}@{}}
+\toprule
+\textbf{So sánh} & \textbf{Macro F1 TB (9 cấu hình)} & \textbf{Thắng/9} & \textbf{Chi phí} \\
+\midrule
+GRU-Fill (không mask/$\Delta t$) & 0,8997 & -- & 1$\times$ (tham chiếu) \\
+GRU kèm mask/$\Delta t$ & 0,8978 & 4/9 so với GRU-Fill & $\approx$1,19$\times$ GRU-Fill \\
+GRU-D (decay có kiểm soát) & 0,9057 & $+$0,0080 so với GRU kèm mask/$\Delta t$ & $\approx$11,56$\times$ GRU kèm mask/$\Delta t$ \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize Kết quả này \textbf{không nhất quán} như kỳ vọng ban đầu: GRU kèm mask/$\Delta
+t$ chỉ thắng GRU-Fill ở 4/9 cấu hình (gần như ngang nhau về trung bình), dù vẫn thắng rõ rệt
+tại cấu hình khó nhất Subsequence 50\% ($+$1,9 điểm phần trăm) -- cho thấy lợi ích của thông
+tin vị trí thiếu (mask/$\Delta t$) có thể phụ thuộc cấu hình chứ không đồng đều, và kết luận
+này chỉ dựa trên một lần chạy (seed 42, Mục~\ref{sec:han-che}) nên cần thận trọng khi diễn
+giải. Cơ chế decay riêng của GRU-D cải thiện rõ hơn so với việc chỉ nối thêm mask/$\Delta t$
+($+$0,0080 Macro F1), nhưng PR-AUC trung bình lại thấp hơn một chút (0,9324 so với 0,9332);
+trong khi tốn gấp $\sim$11,56 lần thời gian -- mức cải thiện khiêm tốn này có đáng chi phí bỏ
+ra hay không tuỳ thuộc ràng buộc tài nguyên thực tế của người triển khai.
+\end{table}
+
+\subsection{Ý nghĩa thống kê của kết quả}
+\label{sec:y-nghia-thong-ke}
+
+Vì cả baseline và ba nhánh phương pháp giờ đều chạy trên cùng seed mô hình (42), cùng seed
+mặt nạ (123), và cùng 10 cấu hình (0\% và 9 cấu hình mất dữ liệu), có thể gộp toàn bộ
+\textbf{17 biến thể mô hình} (5 baseline, 5 biến thể Classic ML, 2 biến thể ROCKET, 5 mô hình
+Deep Learning) vào \textbf{một kiểm định Friedman duy nhất}, coi mỗi cấu hình là một đơn vị so
+sánh lặp lại (Mục~\ref{sec:kiem-dinh-thong-ke}).
+
+\begin{table}[H]
+\centering
+\caption{Kiểm định Friedman hợp nhất trên 17 biến thể mô hình $\times$ 10 cấu hình: statistic
+= 151,48, p $<$ 0,001 -- khác biệt giữa các mô hình có ý nghĩa thống kê rất cao. Xếp hạng
+trung bình (1 = tốt nhất).}
+\label{tab:friedman-hopnhat}
+\small
+\begin{tabular}{@{}lc|lc@{}}
+\toprule
+\textbf{Mô hình} & \textbf{Hạng TB} & \textbf{Mô hình} & \textbf{Hạng TB} \\
+\midrule
+Persistence & 1,00 & MultiRocket & 6,80 \\
+SAITS & 3,10 & LightGBM & 8,90 \\
+BRITS & 3,90 & XGBoost (median) & 10,45 \\
+GRU-D & 4,30 & XGBoost (native) & 10,85 \\
+GRU kèm mask/$\Delta t$ & 5,60 & Random Forest & 12,50 \\
+MiniRocket & 5,70 & CatBoost & 12,50 \\
+GRU-Fill & 5,70 & Ngưỡng nhiệt độ & 13,70 \\
+ & & Logistic Regression & 15,10 \\
+ & & k-NN & 15,90 \\
+ & & Lớp đa số & 17,00 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Giải thích mô hình}
-\label{sec:giai-thich-mo-hinh-ket-qua}
+Kết quả xếp hạng khớp với các quan sát riêng lẻ ở trên: Persistence dẫn đầu (phản ánh tự
+tương quan mạnh của chuỗi thời tiết, không phải năng lực mô hình hoá), theo sau là nhóm Deep
+Learning (SAITS, BRITS, GRU-D), rồi đến nhóm ROCKET/GRU đơn giản, nhóm Classic ML dựa trên đặc
+trưng thống kê, và cuối cùng là các baseline đơn giản nhất. Bảng Nemenyi dùng để tính khoảng
+cách tới hạn (critical difference) trong báo cáo này chỉ phủ tới 10 mô hình, nên không vẽ được
+biểu đồ CD cho đúng 17 mô hình cùng lúc; đây là lý do kiểm định chỉ dừng ở mức thống kê Friedman
+và bảng xếp hạng, không đưa ra nhóm "không khác biệt có ý nghĩa" cụ thể cho phần so sánh hợp
+nhất này.
 
-\TODO{Trình bày SHAP summary plot cho XGBoost và Integrated Gradients cho mô hình học sâu
-tốt nhất, cùng phân tích định tính 2--3 ca dự đoán sai điển hình (ví dụ mẫu có nhiệt độ
-trong vùng chồng lấn và tỷ lệ thiếu dữ liệu cao).}
+Bên cạnh kiểm định hợp nhất, một số so sánh hẹp hơn cũng có thể thực hiện được:
+\begin{itemize}
+  \item \textbf{Classic ML:} kiểm định Friedman riêng trên 9 cấu hình mất dữ liệu (5 biến thể
+        LiteStatTemp kết hợp thông tin mặt nạ và khoảng thời gian $\Delta t$) cho \textbf{statistic = 11,2376, p = 0,04687} -- có ý
+        nghĩa thống kê ở $\alpha=0,05$ (vừa đủ dưới ngưỡng), khớp với xếp hạng ở
+        Bảng~\ref{tab:friedman-hopnhat}.
+  \item \textbf{ROCKET:} so sánh MiniRocket với MultiRocket trên 10 cấu hình bằng kiểm định
+        hạng có dấu Wilcoxon (phù hợp khi chỉ có 2 biến thể) cho \textbf{statistic = 4,0,
+        p = 0,0137} -- khác biệt có ý nghĩa thống kê, MiniRocket thắng 9/10 cấu hình.
+\end{itemize}
 
-\subsection{Thảo luận}
-\label{sec:thao-luan}
+\subsection{Thời gian và chi phí tính toán}
+\label{sec:chi-phi-tinh-toan}
 
-\TODO{Trả lời trực tiếp câu hỏi nghiên cứu ở Mục~\ref{sec:cau-hoi-nghien-cuu} dựa trên kết
-quả ở trên, so sánh với các phát hiện trong tài liệu (Chương~\ref{sec:tong-quan-tai-lieu}),
-và nêu rõ giới hạn của các kết luận (ví dụ chỉ áp dụng cho một trạm quan trắc, nhãn suy ra
-từ API).}
+\begin{table}[H]
+\centering
+\caption{Chi phí tính toán theo từng nhánh (đơn vị đo khác nhau giữa các nhánh -- xem chú
+thích, không so sánh trực tiếp số tuyệt đối giữa các nhánh).}
+\label{tab:chi-phi-tinh-toan}
+\small
+\begin{tabular}{@{}llccc@{}}
+\toprule
+\textbf{Nhánh} & \textbf{Mô hình} & \textbf{Số tham số} & \textbf{Thời gian} & \textbf{Suy luận} \\
+\midrule
+\multirow{5}{*}{Classic ML}
+ & LightGBM (LiteStatTemp) & -- & 1,6--2,3 s & -- \\
+ & XGBoost (LiteStatTemp) & -- & 2,5--3,3 s & -- \\
+ & tsfresh+XGBoost & -- & 3--4 s & -- \\
+ & Random Forest & -- & 9--10 s & -- \\
+ & CatBoost & -- & 7--10 s & -- \\
+ & XGBoost (raw lag) & -- & 7,4--9,1 s & -- \\
+\midrule
+\multirow{2}{*}{ROCKET\textsuperscript{a}}
+ & MiniRocket & 1.024 & 24,21 s & 0,2169 ms/mẫu \\
+ & MultiRocket & 2.704 & 55,16 s & 0,4201 ms/mẫu \\
+\midrule
+\multirow{5}{*}{Deep Learning\textsuperscript{b}}
+ & GRU-Fill & 13.762 & 17,22 phút & -- \\
+ & GRU kèm mask/$\Delta t$ & 15.682 & 20,45 phút & -- \\
+ & GRU-D & 16.101 & 236,48 phút & -- \\
+ & SAITS & 135.344 & 126,17 phút & -- \\
+ & BRITS & 40.820 & 1.255,97 phút & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize
+Classic ML: thời gian huấn luyện/biến đổi một cấu hình, không có số tham số (mô hình cây).
+\textsuperscript{a} CPU, trung bình trên 10 kịch bản; MiniRocket/MultiRocket dùng số kernel
+mặc định khác nhau của thư viện biến đổi (xem chú thích Mục~\ref{sec:nhanh-rocket}) nên không
+phải so sánh cùng ngân sách kernel.
+\textsuperscript{b} GPU trên Google Colab (Mục~\ref{sec:moi-truong-chay}); thời gian = toàn bộ
+pipeline cho 30 lượt chạy (10 cấu hình $\times$ 3 lần lặp khi thu thập dữ liệu hạ tầng, gồm cả
+tiền xử lý/ghi log), \emph{không phải} thời gian train/infer thuần. SAITS nhanh hơn BRITS
+$\approx$9,95 lần dù nhiều tham số hơn $\approx$3,3 lần; GRU-D tốn $\approx$11,56 lần GRU kèm
+mask/$\Delta t$ để đổi lấy mức cải thiện khiêm tốn (Bảng~\ref{tab:ablation-deep}).
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.52\textwidth]{figs/deep_performance_cost.pdf}
+\caption[Chi phí tính toán so với hiệu năng -- nhánh Deep Learning]{Trục hoành: thời gian
+pipeline cho 30 lượt chạy (phút, thang log, Bảng~\ref{tab:chi-phi-tinh-toan}); trục tung:
+Macro F1 trung bình trên 9 cấu hình thiếu (seed 42). SAITS vừa rẻ hơn vừa chính xác hơn BRITS;
+GRU-D nằm xa về phía phải (đắt) nhưng cải thiện Macro F1 không tương xứng so với GRU kèm
+mask/$\Delta t$.}
+\label{fig:deep-performance-cost}
+\end{figure}

@@ -1,50 +1,83 @@
-\section{Thiết lập thực nghiệm}
+\section{Thiết kế thực nghiệm}
 \label{sec:thiet-lap-thuc-nghiem}
 
-\subsection{Giao thức chia dữ liệu}
+\subsection{Phân chia dữ liệu theo thời gian}
 \label{sec:giao-thuc-chia-du-lieu}
 
-Dữ liệu được chia theo thời gian để mô phỏng kịch bản dự báo thực tế, tránh rò rỉ thông
-tin tương lai vào quá trình chọn mô hình: \TODO{xác định cụ thể các fold rolling-origin
-dùng cho validation (ví dụ huấn luyện tăng dần theo năm, validate trên năm kế tiếp) và
-xác nhận tập test cuối cùng, cố định, là giai đoạn 2015--2016, không được dùng cho bất kỳ
-quyết định chọn mô hình hay siêu tham số nào.}
+Dữ liệu được chia theo thời gian để mô phỏng kịch bản dự báo thực tế, tránh rò rỉ thông tin
+tương lai vào quá trình chọn mô hình: huấn luyện trên 2006--2013 (69.962 cửa sổ), validation
+trên 2014 (8.757 cửa sổ), và test cố định trên 2015--2016 (17.169 cửa sổ,
+Mục~\ref{sec:quy-trinh-tien-xu-ly}) -- tập test này không được dùng cho bất kỳ quyết định
+chọn mô hình/siêu tham số nào ở cả ba nhánh.
 
-\subsection{Baseline}
+Pipeline dùng chung có hỗ trợ sẵn cơ chế chia nhiều fold theo kiểu rolling-origin cho
+validation (huấn luyện tăng dần theo năm rồi validate trên năm kế tiếp, không đụng tới
+2015--2016) để lựa chọn mô hình/siêu tham số đáng tin cậy hơn một lần chia duy nhất. Tuy
+nhiên, trong các thí nghiệm của bài tập lớn này, cả ba nhánh đều chỉ dùng \textbf{một
+lần chia cố định} (validation = năm 2014) cho việc chọn mô hình và tuning
+(Mục~\ref{sec:tuning-classic-ml}).
+
+\subsection{Các mô hình đối chứng}
 \label{sec:baseline}
 
 \begin{itemize}
   \item \textbf{Lớp đa số:} luôn dự đoán lớp xuất hiện nhiều hơn trong tập huấn luyện.
   \item \textbf{Persistence:} dự đoán nhãn tại $t+1$ bằng nhãn quan trắc gần nhất hợp lệ
         trong cửa sổ.
-  \item \textbf{Ngưỡng nhiệt độ:} phân loại Snow nếu nhiệt độ dưới một ngưỡng cố định
-        (\TODO{xác định ngưỡng, ví dụ hiệu chỉnh trên tập huấn luyện}), tương ứng với
-        hướng tiếp cận truyền thống ở Mục~\ref{sec:lit-phan-loai-giang-thuy}.
+  \item \textbf{Ngưỡng nhiệt độ:} phân loại Snow nếu nhiệt độ trung bình cửa sổ dưới một
+        ngưỡng, hiệu chỉnh bằng grid-search tối đa hoá Macro F1 trên tập huấn luyện (bước
+        $0{,}25$\textdegree C, dải $[-10, 10]$) -- ngưỡng tìm được là
+        \textbf{$0{,}75$\textdegree C}, tương ứng với hướng tiếp cận truyền thống ở
+        Mục~\ref{sec:lit-phan-loai-giang-thuy}.
   \item \textbf{Logistic Regression} và \textbf{k-NN:} trên đặc trưng LiteStatTemp sau
         khi impute bằng median, làm baseline học máy đơn giản không chuyên biệt cho dữ
         liệu thiếu.
 \end{itemize}
 
-\subsection{Metrics}
+\subsection{Các chỉ số đánh giá hiệu năng}
 \label{sec:metrics}
 
-\TODO{Lấy định nghĩa và lý do chọn từng chỉ số từ tài liệu metrics của nhóm (ví dụ vì sao
-chọn Macro F1 thay vì Accuracy do mất cân bằng lớp, và vì sao bổ sung PR-AUC để đánh giá
-độ nhạy với ngưỡng quyết định). Liệt kê đầy đủ: Macro F1, Precision/Recall theo lớp,
-PR-AUC, và bất kỳ chỉ số phụ nào khác (ví dụ Balanced Accuracy, Cohen's Kappa).}
+Với tỷ lệ Rain:Snow xấp xỉ 8:1 (Mục~\ref{sec:eda}), Accuracy gây hiểu lầm: baseline lớp đa
+số đạt Accuracy 88,8\% mà không nhận ra Snow nào (Macro F1 chỉ 0,48,
+Mục~\ref{sec:ket-qua-du-lieu-day-du}). Bài tập lớn vì vậy dùng các chỉ số sau, tính trên tập
+test:
 
-\subsection{Kiểm định thống kê}
+\begin{itemize}
+  \item \textbf{Macro F1:} trung bình không trọng số của F1 hai lớp -- chỉ số chính, phạt
+        nặng mô hình bỏ qua lớp thiểu số (Snow) dù Accuracy tổng thể vẫn cao.
+  \item \textbf{PR-AUC (Average Precision) của lớp Snow:} diện tích dưới đường
+        Precision-Recall, đo chất lượng \emph{điểm số} dự đoán trên mọi ngưỡng quyết định
+        thay vì chỉ một ngưỡng cố định (0,5) -- quan trọng vì Mục~\ref{sec:ablation} cho
+        thấy việc hiệu chỉnh ngưỡng (ROCKET) ảnh hưởng rất lớn đến Macro F1.
+  \item \textbf{Precision/Recall theo lớp (đặc biệt lớp Snow):} bổ sung ngữ cảnh mà Macro
+        F1 gộp lại có thể che khuất -- ví dụ SMOTE tăng Macro F1 nhưng giảm mạnh Snow Recall
+        (Mục~\ref{sec:ablation}).
+  \item \textbf{Balanced Accuracy:} trung bình Recall hai lớp, dùng làm chỉ số phụ đối
+        chiếu với Macro F1 (hai chỉ số này thường nhất quán nhưng không hoàn toàn trùng
+        nhau khi hai lớp có Precision chênh lệch).
+\end{itemize}
+
+Không dùng Cohen's Kappa: với bài toán nhị phân mất cân bằng mạnh, Kappa và Macro F1 cho
+xếp hạng mô hình tương tự nhau trong hầu hết trường hợp, nên nhóm chọn giữ bộ chỉ số tối
+giản thay vì tính thêm một chỉ số dư thừa.
+
+\subsection{Kiểm định ý nghĩa thống kê}
 \label{sec:kiem-dinh-thong-ke}
 
 Sự khác biệt hiệu năng giữa từng cặp mô hình trên cùng tập test được kiểm định bằng
 McNemar's test \cite{mcnemar1947}, phù hợp để so sánh hai bộ phân loại trên cùng một tập
 dữ liệu. Để so sánh đồng thời nhiều mô hình trên nhiều cấu hình thiếu dữ liệu, kiểm định
-Friedman kèm biểu đồ critical difference (CD) \cite{demsar2006statistical} được dùng để
-xếp hạng và xác định nhóm mô hình không khác biệt có ý nghĩa thống kê.
+Friedman \cite{jensen2014friedman} được dùng để xác định xem khác biệt hiệu năng tổng thể
+có ý nghĩa thống kê hay không; khi có ý nghĩa, biểu đồ critical difference (CD) theo hậu
+kiểm Nemenyi \cite{demsar2006statistical} được dùng để xếp hạng và xác định nhóm mô hình
+không khác biệt có ý nghĩa thống kê.
 
-\subsection{Môi trường chạy}
+\subsection{Môi trường thực nghiệm}
 \label{sec:moi-truong-chay}
 
-\TODO{Ghi lại phần cứng (CPU/GPU, RAM), phiên bản Python và các thư viện chính (XGBoost,
-sktime/aeon cho MiniRocket/MultiRocket, PyTorch cho GRU-D/BRITS/SAITS/UniTS, Optuna), và
-danh sách seed cố định dùng cho khả năng tái lập kết quả.}
+Cả ba nhánh và baseline đều chạy trên cùng một môi trường dùng chung: \textbf{Google Colab}.
+Mặt nạ thiếu dữ liệu dùng chung một seed cố định (123, Mục~\ref{sec:sinh-mat-na}); seed của
+chính mô hình thống nhất ở \textbf{seed 42} cho toàn bộ kết quả trình bày trong
+Chương~\ref{sec:ket-qua-va-phan-tich} -- một lần chạy, không lặp lại nhiều seed. Vì vậy, mọi
+so sánh giữa ba nhánh và baseline trong chương kết quả đều trên cùng điều kiện, không cần quy
+đổi hay lưu ý khác biệt môi trường/seed giữa các nhánh.

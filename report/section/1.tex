@@ -1,7 +1,7 @@
 \section{Giới thiệu và xác định bài toán}
 \label{sec:gioi-thieu}
 
-\subsection{Bối cảnh}
+\subsection{Bối cảnh và động cơ nghiên cứu}
 \label{sec:boi-canh}
 
 Phân biệt chính xác giữa mưa (Rain) và tuyết (Snow) có ý nghĩa thực tiễn trực tiếp đối
@@ -16,7 +16,7 @@ hoặc theo từng đoạn liên tục. Một mô hình phân loại chỉ đư�
 hiện chưa được so sánh một cách hệ thống trên cùng một bộ dữ liệu và cùng một giao thức
 giả lập thiếu dữ liệu.
 
-\subsection{Phát biểu bài toán}
+\subsection{Định nghĩa bài toán phân loại}
 \label{sec:phat-bieu-bai-toan}
 
 Bài toán được phát biểu như một bài toán phân loại nhị phân trên chuỗi thời gian đa biến:
@@ -35,14 +35,14 @@ Bài toán được phát biểu như một bài toán phân loại nhị phân 
 \subsection{Câu hỏi nghiên cứu}
 \label{sec:cau-hoi-nghien-cuu}
 
-Câu hỏi nghiên cứu trung tâm của đồ án là: \emph{trong số các họ phương pháp học máy cổ
+Câu hỏi nghiên cứu trung tâm của bài tập lớn là: \emph{trong số các họ phương pháp học máy cổ
 điển dựa trên đặc trưng, họ biến đổi ROCKET, và học sâu chuyên biệt cho dữ liệu thiếu,
 phương pháp nào giữ được hiệu năng phân loại Rain/Snow tốt nhất khi tỷ lệ và kiểu mất dữ
 liệu tăng lên?} Các câu hỏi phụ bao gồm: mức suy giảm hiệu năng có khác nhau theo kiểu
 mất dữ liệu (điểm/đoạn/khối) hay không, và việc đưa thêm thông tin về vị trí mất dữ liệu
 (mask, $\Delta t$) có cải thiện khả năng chống chịu của từng họ phương pháp hay không.
 
-\subsection{Đóng góp}
+\subsection{Đóng góp chính}
 \label{sec:dong-gop}
 
 \begin{itemize}
@@ -56,12 +56,11 @@ mất dữ liệu (điểm/đoạn/khối) hay không, và việc đưa thêm th
   \item Phân tích định lượng mức suy giảm hiệu năng (Macro F1, PR-AUC) theo tỷ lệ và kiểu
         mất dữ liệu, kèm kiểm định ý nghĩa thống kê (McNemar, Friedman) và ablation cho
         từng thành phần (đặc trưng, mask/$\Delta t$, tuning, xử lý mất cân bằng lớp).
-  \item \TODO{Bổ sung đóng góp thứ tư nếu có (ví dụ: phân tích giải thích mô hình bằng
-        SHAP/Integrated Gradients, hoặc một phát hiện cụ thể về dải nhiệt độ chồng lấn
-        0--4\textdegree C).}
+  \item 
+        Thực nghiệm cũng chỉ ra hai phát hiện quan trọng: (i) mất dữ liệu kiểu \emph{subsequence} (nhiều đoạn ngắn rải rác) gây suy giảm hiệu năng mạnh hơn kiểu \emph{block} (xoá nguyên một biến), và (ii) dấu của nhiệt độ là yếu tố quyết định gần như toàn bộ khả năng phân biệt Rain/Snow
 \end{itemize}
 
-\subsection{Cấu trúc báo cáo}
+\subsection{Bố cục báo cáo}
 \label{sec:cau-truc-bao-cao}
 
 Phần còn lại của báo cáo được tổ chức như sau. Chương~\ref{sec:du-lieu} trình bày bộ dữ

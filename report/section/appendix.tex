@@ -1,45 +1,123 @@
-\section{Bảng siêu tham số tối ưu của từng mô hình}
+\section{Không gian và giá trị siêu tham số}
 \label{sec:phu-luc-sieu-tham-so}
 
+Không gian tìm kiếm Optuna thực tế đã chạy cho XGBoost (Classic ML) được liệt kê ở
+Mục~\ref{sec:tuning-classic-ml}; giá trị siêu tham số \emph{cụ thể} mà Optuna chọn ở từng
+trial tốt nhất không được xuất/lưu lại trong đợt chạy này (chỉ có điểm Macro F1 kết quả,
+Bảng~\ref{tab:ablation-classic}) -- đây là một thiếu sót cần khắc phục ở lần chạy lại. Với
+ROCKET và Deep Learning, Bảng~\ref{tab:phu-luc-sieu-tham-so} liệt kê những gì thực sự xác
+định được.
+
 \begin{table}[H]
 \centering
-\caption{Siêu tham số tối ưu sau tuning (Mục~\ref{sec:tuning-classic-ml}).}
+\caption{Siêu tham số đã xác định được (ROCKET: giá trị do mô hình hồi quy ridge/hiệu
+chỉnh ngưỡng tự chọn tại 0\% thiếu; Deep Learning: giá trị cố định, không qua tuning).}
 \label{tab:phu-luc-sieu-tham-so}
+\small
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lll@{}}
 \toprule
-\textbf{Mô hình} & \textbf{Siêu tham số} & \textbf{Giá trị tối ưu} \\
+\textbf{Mô hình} & \textbf{Siêu tham số} & \textbf{Giá trị} \\
 \midrule
-\TODO{} & \TODO{} & \TODO{} \\
+MiniRocket & Hệ số alpha (ridge) / ngưỡng quyết định & 10,0 / 0,4769 \\
+MultiRocket & Hệ số alpha (ridge) / ngưỡng quyết định & 10,0 / 0,2715 \\
+\midrule
+GRU-Fill/GRU+mask-$\Delta t$/GRU-D & Kích thước ẩn / tốc độ học / kích thước batch & 64 / 0,001 / 128 \\
+BRITS/SAITS (PyPOTS) & Kích thước trạng thái ẩn (RNN) hoặc kích thước mô hình (attention) & 64 (giá trị mặc định dùng chung) \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table}
 
-\section{Kết quả chi tiết theo từng fold}
+\section{Kết quả theo từng kịch bản thiếu dữ liệu}
 \label{sec:phu-luc-ket-qua-fold}
 
-\TODO{Trình bày bảng kết quả (Macro F1, PR-AUC) của mỗi mô hình trên từng fold
-rolling-origin đã mô tả ở Mục~\ref{sec:giao-thuc-chia-du-lieu}, kèm trung bình và độ lệch
-chuẩn qua các seed (Mục~\ref{sec:ky-thuat-huan-luyen-dl}).}
-
-\section{Phân công thành viên}
-\label{sec:phu-luc-phan-cong}
+Vì cả ba nhánh đều dùng một lần chia cố định thay vì nhiều fold rolling-origin
+(Mục~\ref{sec:giao-thuc-chia-du-lieu}), phụ lục này không trình bày "theo fold" mà trình bày
+\textbf{Test Macro F1 đầy đủ theo từng cấu hình mất dữ liệu} cho Classic ML và ROCKET --
+bổ sung số liệu numeric cho các đường cong đã vẽ ở Hình~\ref{fig:suy-giam-classic} và
+\ref{fig:suy-giam-rocket} (số liệu Deep Learning đầy đủ đã có ở Hình~\ref{fig:dl-heatmap}).
 
 \begin{table}[H]
 \centering
-\caption{Phân công công việc giữa các thành viên.}
-\label{tab:phan-cong-thanh-vien}
-\begin{tabular}{@{}lll@{}}
+\caption[Classic ML theo cấu hình]{Classic ML -- Test Macro F1 theo cấu hình, đặc trưng
+LiteStatTemp+mask/$\Delta t$, 1 seed.}
+\label{tab:phu-luc-classic-full}
+\scriptsize
+\begin{tabular}{@{}lccccccccc@{}}
 \toprule
-\textbf{Thành viên} & \textbf{Công việc phụ trách} & \textbf{Tỷ lệ đóng góp} \\
+\textbf{Mô hình} & \textbf{P10} & \textbf{P30} & \textbf{P50} & \textbf{S10} & \textbf{S30} & \textbf{S50} & \textbf{B10} & \textbf{B30} & \textbf{B50} \\
 \midrule
-\TODO{Họ và tên} & \TODO{} & \TODO{} \\
-\TODO{Họ và tên} & \TODO{} & \TODO{} \\
+XGBoost (native) & 0,8486 & 0,8428 & 0,8366 & 0,8410 & 0,8370 & 0,8202 & 0,8541 & 0,8486 & 0,8447 \\
+XGBoost (median) & 0,8486 & 0,8428 & 0,8367 & 0,8410 & 0,8350 & 0,8212 & 0,8541 & 0,8553 & 0,8464 \\
+Random Forest & 0,8335 & 0,8314 & 0,8340 & 0,8327 & 0,8251 & 0,8160 & 0,8434 & 0,8427 & 0,8492 \\
+LightGBM & 0,8519 & 0,8497 & 0,8434 & 0,8487 & 0,8415 & 0,8328 & 0,8582 & 0,8629 & 0,8546 \\
+CatBoost & 0,8445 & 0,8350 & 0,8282 & 0,8359 & 0,8322 & 0,8120 & 0,8493 & 0,8439 & 0,8406 \\
 \bottomrule
 \end{tabular}
+
+\vspace{2pt}
+\footnotesize P/S/B = Point/Subsequence/Block, số = tỷ lệ thiếu (\%). Macro F1 tại 0\% cho
+cả 5 biến thể: Bảng~\ref{tab:ket-qua-day-du} (XGBoost) và Bảng~\ref{tab:ablation-classic}.
 \end{table}
 
-\section{Link mã nguồn}
+\begin{table}[H]
+\centering
+\caption{ROCKET -- Test Macro F1 / PR-AUC theo cấu hình, 1 seed.}
+\label{tab:phu-luc-rocket-full}
+\small
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+& \textbf{0\%} & \textbf{P10} & \textbf{P30} & \textbf{P50} & \textbf{S10} & \textbf{S30} & \textbf{S50} & \textbf{B10} & \textbf{B30} & \textbf{B50} \\
+\midrule
+Mini F1 & 0,9145 & 0,9161 & 0,9104 & 0,9071 & 0,9075 & 0,8921 & 0,8753 & 0,8910 & 0,8973 & 0,8896 \\
+Mini AP & 0,9178 & 0,9219 & 0,9130 & 0,9088 & 0,9017 & 0,8730 & 0,8285 & 0,9096 & 0,8642 & 0,8380 \\
+Multi F1 & 0,8914 & 0,8865 & 0,8970 & 0,8988 & 0,8925 & 0,8814 & 0,8616 & 0,9039 & 0,8818 & 0,8826 \\
+Multi AP & 0,8716 & 0,8894 & 0,9004 & 0,8985 & 0,8819 & 0,8559 & 0,8227 & 0,8985 & 0,8875 & 0,8343 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Phân công nhiệm vụ giữa các thành viên}
+\label{sec:phu-luc-phan-cong}
+
+Bảng~\ref{tab:phan-cong-thanh-vien} liệt kê bốn thành viên theo lịch sử git thực tế của bốn
+nhánh làm việc (tên nhánh đầy đủ ở Phụ lục~\ref{sec:phu-luc-link-ma-nguon}) -- cột "Số
+commit" đếm từ điểm chia nhánh chung, dùng làm thước đo khách quan thay vì tự khai báo \%
+đóng góp. Cột "Công việc phụ trách" được \textbf{để trống} để nhóm tự điền nội dung cụ thể
+trước khi nộp.
+
+\begin{table}[H]
+\centering
+\caption{Phân công công việc giữa các thành viên (để trống, nhóm tự điền).}
+\label{tab:phan-cong-thanh-vien}
+\small
+\begin{tabular}{@{}P{3.9cm}P{7.5cm}P{1.7cm}@{}}
+\toprule
+\textbf{Thành viên} & \textbf{Công việc phụ trách} & \textbf{Commit} \\
+\midrule
+\texttt{DTan1101} & & -- \\
+\texttt{Thinh Van} & & 2 \\
+\texttt{KhanhNguyen\-2712} & & 8 \\
+\texttt{thinhluong123} & & 2 \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\footnotesize Định danh là tên/email tác giả commit git, không phải tên đầy đủ chính thức;
+nhóm cần tự bổ sung họ tên, MSSV đầy đủ vào trang bìa và nội dung công việc phụ trách vào
+bảng này trước khi nộp.
+\end{table}
+
+\section{Mã nguồn và liên kết truy cập}
 \label{sec:phu-luc-link-ma-nguon}
 
-\TODO{Bổ sung đường dẫn repository mã nguồn (ví dụ GitHub) và hướng dẫn chạy lại pipeline
-(tham khảo README.md ở gốc repository).}
+\begin{itemize}
+  \item Nhánh chính (hạ tầng, dữ liệu, framework): \texttt{github.com/DTan1101/P4AIDS}, nhánh \texttt{main}.
+  \item Classic ML: cùng remote, nhánh \texttt{classic-ml}.
+  \item Deep Learning: cùng remote, nhánh \texttt{fix/deep-protocol-seed-artifacts}.
+  \item ROCKET: \texttt{github.com/nonamenonumber1001/P4AIDS}, nhánh \texttt{task2-rocket}.
+\end{itemize}
+
+Hướng dẫn cài đặt và chạy lại toàn bộ pipeline (chuẩn bị dữ liệu, sinh mặt nạ, chạy từng
+nhánh, tổng hợp kết quả) nằm trong \texttt{README.md} ở gốc repository.

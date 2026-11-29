@@ -21,3 +21,6 @@ venv/
 
 
 outputs/results
+.claude/
+pull-request/
+report/

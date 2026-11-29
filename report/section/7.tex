@@ -1,38 +1,83 @@
-\section{Kết luận và hướng phát triển}
+\section{Kết luận và định hướng nghiên cứu tiếp theo}
 \label{sec:ket-luan}
 
-\subsection{Tóm tắt kết quả}
+\subsection{Tổng kết các kết quả chính}
 \label{sec:tom-tat-ket-qua}
 
-\TODO{Tóm tắt lại phát hiện chính từ Mục~\ref{sec:ket-qua-chinh} và~\ref{sec:thao-luan}:
-họ phương pháp nào giữ hiệu năng tốt nhất khi tỷ lệ thiếu dữ liệu tăng, và mức độ cải
-thiện cụ thể so với các baseline ở Mục~\ref{sec:baseline}.}
+Trên dữ liệu đầy đủ, baseline ngưỡng nhiệt độ (Mục~\ref{sec:baseline}) đạt Macro F1
+0,8109 -- cao hơn Logistic Regression và k-NN -- cho thấy nhiệt độ có vai trò nổi bật trong
+phân biệt nhãn Rain/Snow trên bộ dữ liệu này. Baseline persistence đạt 0,9475, phản ánh tự
+tương quan mạnh của chuỗi thời tiết theo giờ. Trong số các mô hình học máy và học sâu được
+chạy đủ ma trận cấu hình thiếu dữ liệu, SAITS đạt Macro F1 cao nhất trên dữ liệu đầy đủ
+(0,9467); XGBoost với đặc trưng thô đạt 0,9457 nhưng mới được kiểm tra trên 3/10 cấu hình.
+Khi tỷ lệ thiếu tăng, SAITS giữ Macro F1 tuyệt đối cao nhất ở 6/9 cấu hình, còn BRITS suy
+giảm \emph{tương đối} ít nhất (trung bình 1,27 điểm phần trăm so với chính nó ở 0\%, so với
+4,15 của GRU kèm mặt nạ và khoảng thời gian $\Delta t$). MiniRocket có tỷ lệ hiệu năng/chi
+phí thuận lợi: Macro F1 gần với GRU-D và BRITS nhưng thời gian tính toán tính bằng giây thay
+vì hàng trăm phút (Mục~\ref{sec:chi-phi-tinh-toan}). Kiểm định Friedman hợp nhất trên 17
+biến thể (các mô hình đối chứng và ba nhánh phương pháp, Mục~\ref{sec:y-nghia-thong-ke}) cho
+thấy khác biệt hiệu năng quan sát được có ý nghĩa thống kê (p $<$ 0,001). Phát hiện quan
+trọng nhất, nhất quán ở cả ba nhánh chạy độc lập (Mục~\ref{sec:ket-qua-chinh}), là mất dữ
+liệu kiểu \emph{subsequence} gây suy giảm mạnh hơn kiểu \emph{block}, ngược với giả thuyết
+ban đầu ở Mục~\ref{sec:sinh-mat-na}.
+Trong kiểm định hợp nhất, SAITS đạt hạng trung bình 3,10, đứng thứ hai sau Persistence (1,00).
 
-\subsection{Hạn chế}
+Không có phương pháp tốt nhất theo mọi tiêu chí. Nếu ưu tiên hiệu năng tuyệt đối, SAITS là
+lựa chọn nổi bật; nếu ưu tiên mức suy giảm tương đối thấp khi tỷ lệ thiếu tăng, BRITS có ưu
+thế. Khi tài nguyên tính toán hạn chế, MiniRocket hoặc XGBoost dùng đặc trưng thống kê
+LiteStatTemp kết hợp thông tin mặt nạ và khoảng thời gian $\Delta t$ là các phương án đáng
+cân nhắc. Đây là định hướng lựa chọn theo kết quả hiện có, không phải kết luận về ưu thế
+tổng quát: XGBoost đặc trưng thô chưa được đánh giá trên toàn bộ cấu hình, và các nhánh có
+môi trường tính toán khác nhau.
+
+Kết quả về vai trò nổi bật của nhiệt độ phù hợp với các nghiên cứu về ngưỡng nhiệt độ phân
+biệt pha mưa và tuyết \cite{jennings2018,webb2025}, đồng thời được củng cố bởi phân tích
+đóng góp kênh của ROCKET. Ngược lại, kết luận mất dữ liệu kiểu \emph{subsequence} khó hơn
+kiểu \emph{block} là phát hiện thực nghiệm của bài tập lớn này. Các nghiên cứu về mạng hồi
+quy cho dữ liệu thiếu \cite{che2018grud,cao2018brits} chưa phân chia trực tiếp các kiểu mất
+dữ liệu theo cấu trúc tương tự, nên hiện chưa có cơ sở để đối chiếu trực tiếp.
+
+\subsection{Giới hạn của nghiên cứu}
 \label{sec:han-che}
 
 \begin{itemize}
   \item \textbf{Nhãn từ API:} như đã nêu ở Mục~\ref{sec:han-che-nhan}, nhãn Rain/Snow
-        được suy ra từ Dark Sky API, không phải quan trắc thực địa trực tiếp, nên mọi kết
-        luận về độ chính xác tuyệt đối cần được hiểu là so với nhãn tham chiếu này.
+        được suy ra từ Dark Sky API, không phải quan trắc thực địa trực tiếp; do đó, độ chính
+        xác được báo cáo là mức độ phù hợp với nhãn tham chiếu này.
   \item \textbf{Một trạm quan trắc:} toàn bộ benchmark chỉ dựa trên dữ liệu của một trạm
         (Szeged), nên khả năng tổng quát hóa sang vùng khí hậu khác chưa được kiểm chứng.
   \item \textbf{Mất dữ liệu là giả lập:} mặt nạ thiếu dữ liệu (Mục~\ref{sec:sinh-mat-na})
         được sinh tổng hợp, có thể không phản ánh đúng phân bố mất dữ liệu thực tế của
-        một cảm biến cụ thể (ví dụ tương quan giữa các biến khi cùng một trạm gặp sự cố
-        nguồn điện).
+        cảm biến cụ thể, chẳng hạn tương quan giữa các biến khi trạm gặp sự cố nguồn điện.
+  \item \textbf{Số lần chạy và cách chia dữ liệu còn hạn chế:} các kết quả so sánh trong
+        Chương~\ref{sec:ket-qua-va-phan-tich} dùng seed 42 và một lần chia cố định, chưa lặp
+        lại nhiều seed hoặc khai thác đầy đủ các fold rolling-origin. Kết quả vì vậy có thể
+        nhạy với seed và cách chia dữ liệu; riêng so sánh giữa hai biến thể GRU cũng chưa cho
+        thấy chênh lệch ổn định rõ rệt.
+  \item \textbf{Một số phân tích chưa hoàn tất:} phân tích hiệu năng theo dải nhiệt độ/mùa
+        và giải thích dự đoán bằng SHAP hoặc Integrated Gradients mới được thực hiện một phần
+        hoặc chưa thực hiện.
+  \item \textbf{Độ bao phủ cấu hình chưa đồng đều:} XGBoost với đặc trưng thô đạt Macro F1
+        0,9457 nhưng mới được xác nhận trên 3/10 cấu hình, chưa đủ căn cứ đánh giá mô hình
+        này trên toàn bộ ma trận mất dữ liệu.
 \end{itemize}
 
-\subsection{Hướng phát triển}
+\subsection{Định hướng nghiên cứu tiếp theo}
 \label{sec:huong-phat-trien}
 
 \begin{itemize}
-  \item \textbf{Neural CDE:} khai thác mô hình continuous-time (Neural Controlled
-        Differential Equations) để xử lý tự nhiên dữ liệu lấy mẫu không đều, thay vì phải
-        rời rạc hóa thành cửa sổ cố định 24 giờ.
-  \item \textbf{Dữ liệu nhiều trạm:} mở rộng benchmark sang nhiều trạm quan trắc ở các
-        vùng khí hậu khác nhau để kiểm chứng khả năng tổng quát hóa của kết luận.
-  \item \textbf{Triển khai trên Edge:} đánh giá khả năng chạy mô hình tốt nhất (cân bằng
-        giữa hiệu năng và chi phí tính toán, xem Mục~\ref{sec:chi-phi-tinh-toan}) trên
-        thiết bị biên gắn tại trạm quan trắc thực tế.
+  \item \textbf{Tăng độ tin cậy của đánh giá:} lặp lại thí nghiệm với nhiều seed và sử dụng
+        đầy đủ các fold rolling-origin để đánh giá độ biến thiên, đồng thời kiểm tra tính ổn
+        định của thứ hạng mô hình qua các lần chia dữ liệu.
+  \item \textbf{Hoàn thiện đánh giá và giải thích mô hình:} mở rộng phân tích theo dải nhiệt
+        độ/mùa cho tất cả các nhánh, áp dụng SHAP hoặc Integrated Gradients, và chạy XGBoost
+        với đặc trưng thô trên toàn bộ cấu hình thiếu dữ liệu để có thể so sánh trực tiếp.
+  \item \textbf{Mô hình hóa dữ liệu theo thời gian liên tục:} khai thác Neural Controlled
+        Differential Equations (Neural CDE) để xử lý tự nhiên dữ liệu lấy mẫu không đều,
+        thay vì phải rời rạc hóa thành cửa sổ cố định 24 giờ.
+  \item \textbf{Mở rộng sang nhiều trạm:} bổ sung dữ liệu quan trắc ở các vùng khí hậu khác
+        nhau để kiểm chứng khả năng tổng quát hóa của kết luận.
+  \item \textbf{Đánh giá triển khai tại biên:} kiểm tra khả năng vận hành các mô hình có
+        cân bằng tốt giữa hiệu năng và chi phí tính toán trên thiết bị gắn tại trạm quan trắc
+        thực tế (Mục~\ref{sec:chi-phi-tinh-toan}).
 \end{itemize}

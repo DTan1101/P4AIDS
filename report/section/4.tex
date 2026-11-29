@@ -1,7 +1,7 @@
-\section{Phương pháp đề xuất}
+\section{Phương pháp và mô hình được triển khai}
 \label{sec:phuong-phap-de-xuat}
 
-\subsection{Tổng quan pipeline}
+\subsection{Tổng quan quy trình thực nghiệm}
 \label{sec:tong-quan-pipeline}
 
 Hình~\ref{fig:pipeline-overview} minh họa pipeline chung: dữ liệu thô Szeged được làm
@@ -13,10 +13,34 @@ vào một khâu đánh giá chung (Chương~\ref{sec:thiet-lap-thuc-nghiem}).
 
 \begin{figure}[H]
 \centering
-\TODO{Vẽ sơ đồ pipeline: Dữ liệu thô → Làm sạch + cắt cửa sổ → Mặt nạ thiếu dữ liệu dùng
-chung → rẽ 3 nhánh (Classic ML / ROCKET / Deep Learning) → Đánh giá chung (metrics,
-kiểm định thống kê, giải thích mô hình).}
-\caption{Tổng quan pipeline của đồ án.}
+\resizebox{0.76\textwidth}{!}{%
+\begin{tikzpicture}[
+  data/.style={rectangle, rounded corners, draw=black, fill=orange!15,
+               minimum width=6.4cm, minimum height=0.9cm, align=center, font=\small},
+  proc/.style={rectangle, draw=black, fill=blue!15,
+               minimum width=6.4cm, minimum height=0.9cm, align=center, font=\small},
+  branch/.style={rectangle, draw=black, fill=green!12,
+                 minimum width=3.6cm, minimum height=0.9cm, align=center, font=\small},
+  arr/.style={thick, ->, >=stealth}
+]
+  \node[data] (raw) {Dữ liệu Szeged thô (Chương~\ref{sec:du-lieu})};
+  \node[proc, below=0.45cm of raw] (clean) {Làm sạch + cắt cửa sổ trượt 24h};
+  \node[proc, below=0.45cm of clean] (mask) {Mặt nạ thiếu dữ liệu dùng chung (Mục~\ref{sec:sinh-mat-na})};
+  \node[branch, below=0.6cm of mask, xshift=-3.6cm] (classic) {Classic ML\\(Mục~\ref{sec:nhanh-classic-ml})};
+  \node[branch, below=0.6cm of mask] (rocket) {ROCKET\\(Mục~\ref{sec:nhanh-rocket})};
+  \node[branch, below=0.6cm of mask, xshift=3.6cm] (deep) {Deep Learning\\(Mục~\ref{sec:nhanh-deep-learning})};
+  \node[proc, below=0.6cm of rocket, minimum width=9.5cm] (eval) {Đánh giá chung: metrics, kiểm định thống kê, giải thích mô hình (Chương~\ref{sec:thiet-lap-thuc-nghiem}--\ref{sec:ket-qua-va-phan-tich})};
+
+  \draw[arr] (raw) -- (clean);
+  \draw[arr] (clean) -- (mask);
+  \draw[arr] (mask) -- (classic);
+  \draw[arr] (mask) -- (rocket);
+  \draw[arr] (mask) -- (deep);
+  \draw[arr] (classic) -- (eval);
+  \draw[arr] (rocket) -- (eval);
+  \draw[arr] (deep) -- (eval);
+\end{tikzpicture}}
+\caption{Tổng quan pipeline của bài tập lớn.}
 \label{fig:pipeline-overview}
 \end{figure}
 
@@ -25,16 +49,18 @@ giả lập mặt nạ thiếu dữ liệu (point/subsequence/block, dùng chung
 trình bày chi tiết ở Mục~\ref{sec:quy-trinh-tien-xu-ly}--\ref{sec:sinh-mat-na}; các mục
 dưới đây tập trung vào phần riêng của từng nhánh phương pháp.
 
-\subsection{Nhánh Classic ML}
+\subsection{Các mô hình học máy cổ điển}
 \label{sec:nhanh-classic-ml}
 
-\subsubsection{Feature engineering}
+\subsubsection{Thiết kế và trích xuất đặc trưng}
 \label{sec:feature-engineering}
 
 \begin{itemize}
-  \item \textbf{LiteStatTemp:} \TODO{định nghĩa chính xác tập đặc trưng thống kê/nhiệt độ
-        rút gọn tự thiết kế -- ví dụ mean/std/min/max/slope của từng biến trong cửa sổ,
-        cùng một số đặc trưng riêng cho nhiệt độ (ví dụ số lần cắt ngưỡng 0\textdegree C).}
+  \item \textbf{LiteStatTemp:} với mỗi biến trong 5 biến đầu vào, tính 5 thống kê bỏ qua
+        NaN -- mean, std, min, max, slope (hệ số góc hồi quy tuyến tính theo thời gian) --
+        cho ra $5 \times 5 = 25$ đặc trưng; cộng thêm 1 đặc trưng riêng cho nhiệt độ là số
+        lần chuỗi 24 giờ đổi dấu quanh $0$\textdegree C (\emph{zero-crossings}), tổng cộng
+        \textbf{26 đặc trưng/cửa sổ}.
   \item \textbf{Đặc trưng mask/$\Delta t$:} tỷ lệ giá trị thiếu theo biến, độ dài đoạn
         thiếu dài nhất, và thời gian trôi qua từ lần quan trắc hợp lệ gần nhất, được tính
         trực tiếp từ mặt nạ $M$ ở Mục~\ref{sec:sinh-mat-na}.
@@ -43,7 +69,7 @@ dưới đây tập trung vào phần riêng của từng nhánh phương pháp.
         chứng/mở rộng cho LiteStatTemp.
 \end{itemize}
 
-\subsubsection{Xử lý dữ liệu thiếu}
+\subsubsection{Xử lý dữ liệu thiếu trong đầu vào}
 \label{sec:xu-ly-thieu-classic-ml}
 
 Ba cách xử lý dữ liệu thiếu được so sánh ở nhánh này:
@@ -59,23 +85,29 @@ Ba cách xử lý dữ liệu thiếu được so sánh ở nhánh này:
         median.
 \end{enumerate}
 
-\subsubsection{Xử lý mất cân bằng lớp}
+\subsubsection{Xử lý mất cân bằng lớp trong huấn luyện}
 \label{sec:mat-can-bang-lop-classic}
 
-\TODO{Xác nhận mức độ mất cân bằng Rain/Snow thực tế (xem Mục~\ref{sec:eda}) và chọn
-chiến lược xử lý -- ví dụ \texttt{scale\_pos\_weight} của XGBoost, hoặc oversampling
-(SMOTE) trên tập huấn luyện -- so sánh các chiến lược này ở Mục~\ref{sec:ablation}.}
+Với tỷ lệ Rain:Snow xấp xỉ 8:1 (Mục~\ref{sec:eda}), chiến lược mặc định của ma trận thí
+nghiệm chính là đặt trọng số dương cho XGBoost bằng đúng tỷ số số mẫu Rain trên số mẫu Snow
+của tập huấn luyện, để mô hình phạt nặng hơn các lỗi bỏ sót lớp Snow; SMOTE (oversampling tổng hợp trên không gian đặc trưng) được chạy làm ablation
+đối chứng trên một số cấu hình đại diện, không thay thế chiến lược mặc định. Hai chiến lược
+này được so sánh định lượng ở Mục~\ref{sec:ablation}, kèm lưu ý rằng SMOTE có thể tăng Macro
+F1 nhưng đổi cấu trúc lỗi theo hướng giảm Recall của lớp Snow.
 
-\subsubsection{Hyperparameter tuning}
+\subsubsection{Tối ưu siêu tham số}
 \label{sec:tuning-classic-ml}
 
-Siêu tham số của XGBoost (độ sâu cây, learning rate, số lượng cây, subsample,
-colsample\_bytree, min\_child\_weight) được tối ưu bằng Optuna \cite{akiba2019optuna},
-với hàm mục tiêu là Macro F1 trung bình trên các fold validation (Mục~\ref{sec:giao-thuc-chia-du-lieu}).
-\TODO{Ghi lại không gian tìm kiếm cụ thể cho từng siêu tham số và số lượng trial đã
-chạy.}
+Siêu tham số của XGBoost được tối ưu bằng Optuna \cite{akiba2019optuna} (TPE sampler), với
+hàm mục tiêu là Macro F1 trên tập validation (năm 2014, Mục~\ref{sec:giao-thuc-chia-du-lieu}).
+Không gian tìm kiếm thực tế đã chạy: max\_depth $\in [3,9]$, learning\_rate
+$\in [0.01, 0.20]$, n\_estimators $\in [150, 500]$, subsample và
+colsample\_bytree $\in [0.7, 1.0]$, min\_child\_weight $\in [1, 8]$ -- với
+\textbf{12 trial} cho mỗi cấu hình đại diện (Point 30\%, Block 50\%; xem kết quả ở
+Mục~\ref{sec:ablation}). Do giới hạn thời gian, tuning chưa chạy trên toàn bộ 9 cấu hình mất
+dữ liệu, chỉ trên 2 cấu hình đại diện này.
 
-\subsection{Nhánh ROCKET}
+\subsection{Các mô hình thuộc họ ROCKET}
 \label{sec:nhanh-rocket}
 
 MiniRocket \cite{dempster2021minirocket} và MultiRocket \cite{tan2022multirocket} yêu cầu
@@ -87,10 +119,10 @@ classifier) để phân loại. Việc nội suy trước khi biến đổi khi�
 thiếu gốc trừ khi đặc trưng mask/$\Delta t$ ở Mục~\ref{sec:feature-engineering} được nối
 thêm vào đặc trưng ROCKET trước khi phân loại.
 
-\subsection{Nhánh Deep Learning}
+\subsection{Các mô hình học sâu}
 \label{sec:nhanh-deep-learning}
 
-\subsubsection{Tiền xử lý riêng cho Deep Learning}
+\subsubsection{Tiền xử lý dữ liệu cho mô hình học sâu}
 \label{sec:tien-xu-ly-dl}
 
 Mỗi biến được chuẩn hóa (z-score, thống kê ước lượng trên tập huấn luyện), và với mỗi
@@ -99,7 +131,7 @@ lệ, 0 nếu thiếu) và kênh \emph{delta} ($\Delta t$, thời gian trôi qua
 hợp lệ gần nhất của biến đó). Đầu vào mô hình do đó có 3 kênh cho mỗi biến gốc (giá trị,
 mask, delta).
 
-\subsubsection{Mô hình}
+\subsubsection{Kiến trúc các mô hình học sâu}
 \label{sec:mo-hinh-dl}
 
 \begin{itemize}
@@ -113,35 +145,23 @@ mask, delta).
         luyện đa mục tiêu (imputation + phân loại).
   \item \textbf{SAITS} \cite{du2023saits}: self-attention với mục tiêu kép imputation và
         phân loại.
-  \item \textbf{UniTS} \cite{gao2024units} (nếu đủ thời gian/tài nguyên): fine-tune từ
-        checkpoint pretrained cho tác vụ phân loại trên dữ liệu Szeged.
 \end{itemize}
 
-\subsubsection{Kỹ thuật huấn luyện}
+\subsubsection{Chiến lược và kỹ thuật huấn luyện}
 \label{sec:ky-thuat-huan-luyen-dl}
 
 \begin{itemize}
   \item \textbf{Loss có trọng số lớp:} cross-entropy với trọng số tỷ lệ nghịch với tần
         suất lớp, để giảm thiên lệch do mất cân bằng Rain/Snow.
   \item \textbf{Early stopping:} dừng huấn luyện khi Macro F1 trên tập validation không
-        cải thiện sau $k$ epoch liên tiếp (\TODO{xác định $k$ cụ thể}).
-  \item \textbf{Scheduler:} giảm learning rate theo kế hoạch (\TODO{xác định loại
-        scheduler -- cosine annealing hoặc reduce-on-plateau -- và tham số cụ thể}).
-  \item \textbf{Nhiều seed:} mỗi mô hình được huấn luyện lại với \TODO{số lượng} seed
-        khác nhau để báo cáo trung bình và độ lệch chuẩn của mỗi chỉ số.
+        cải thiện sau $k=10$ epoch liên tiếp (tối đa 50 epoch), áp dụng cho các mô hình tự
+        cài (GRU-Fill/GRU+mask-$\Delta t$/GRU-D).
+  \item \textbf{Scheduler:} ReduceLROnPlateau (giảm một nửa learning rate khi Macro
+        F1 validation không cải thiện sau 3 epoch) cho các mô hình tự cài; các mô hình qua
+        PyPOTS (BRITS, SAITS) dùng optimizer Adam mặc định của thư viện, không có scheduler
+        riêng.
+  \item \textbf{Seed:} mỗi mô hình được huấn luyện với \textbf{seed 42}, một lượt cho mỗi
+        cấu hình (0\% và 9 cấu hình mất dữ liệu), nhất quán với giao thức một lần chạy của
+        Classic ML và ROCKET (Mục~\ref{sec:moi-truong-chay}).
 \end{itemize}
 
-\subsubsection{Fine-tuning}
-\label{sec:fine-tuning}
-
-\TODO{Nếu sử dụng UniTS: mô tả checkpoint pretrained được dùng, chiến lược fine-tuning
-(toàn phần hoặc chỉ fine-tune head phân loại), và số epoch/learning rate fine-tuning.}
-
-\subsection{Giải thích mô hình}
-\label{sec:giai-thich-mo-hinh}
-
-Đóng góp của từng đặc trưng đến quyết định phân loại được phân tích bằng SHAP
-\cite{lundberg2017shap} cho các mô hình dạng cây (XGBoost), và bằng Integrated Gradients
-\cite{sundararajan2017integratedgradients} cho các mô hình học sâu, nhằm kiểm tra xem các
-mô hình có thực sự khai thác thông tin mask/$\Delta t$ khi dữ liệu bị thiếu hay không.
-Kết quả giải thích mô hình được trình bày ở Mục~\ref{sec:giai-thich-mo-hinh-ket-qua}.
